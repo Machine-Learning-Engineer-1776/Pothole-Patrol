@@ -7,8 +7,9 @@
 #
 # Left out of this file because app.py does not import them:
 # streamlit-webrtc, ultralytics, python-dotenv.
-# geocoder and boto3 stay because they are imported (boto3 is not used to send
-# a report). numpy is used directly. 1.26.4 exists on PyPI (HTTP 200) and satisfies
+# geocoder stays because it is imported (unused at runtime). boto3 was removed:
+# the app never called S3, and the report step is a demo. numpy is used directly.
+# 1.26.4 exists on PyPI (HTTP 200) and satisfies
 # streamlit 1.28.0's numpy<2 requirement; numpy==2.0.2 cannot be used with that
 # Streamlit pin.
 streamlit==1.28.0
@@ -19,6 +20,5 @@ onnxruntime==1.32.0
 # NumPy 2, but streamlit==1.28.0 requires numpy<2. pyarrow==17.0.0 exists on
 # PyPI and imports cleanly with numpy==1.26.4 and streamlit==1.28.0 (verified
 # in a Python 3.12 venv on 2026-11-27).
-boto3==1.26.0
 geocoder==1.38.1
 pyarrow==17.0.0
