@@ -154,6 +154,7 @@ Notes:
 ## Privacy & Demo Mode
 
 > **This is a demo.**  
+> - The **Report To SmartFleet** step is a demo only. It does not send data anywhere (no upload, no API call, no email).  
 > - Photos are **not saved**  
 > - GPS is **fake** (Chicago neighborhoods)  
 > - No user data collected  

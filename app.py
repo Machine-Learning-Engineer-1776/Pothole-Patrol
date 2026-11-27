@@ -2,7 +2,6 @@ import streamlit as st
 import cv2
 import numpy as np
 import onnxruntime as ort
-import boto3
 import geocoder
 import os
 import random
@@ -17,13 +16,8 @@ from demo_paths import (
 # === PAGE CONFIG ===
 st.set_page_config(page_title="Pothole Patrol", page_icon="🚧")  # FIXED: Real emoji
 
-# === S3 (KEEPING FOR NOW — NOT USED IN REPORT) ===
-s3 = boto3.client(
-    's3',
-    aws_access_key_id="HIDDEN",
-    aws_secret_access_key="HIDDEN"
-)
-S3_BUCKET = "porthole-patrol-smartfleet"
+## The Report To SmartFleet step is a demo: it shows a fake Chicago location
+## and does not send data anywhere, so this file has no S3 client and no AWS keys.
 
 # === LOAD ONNX MODEL ===
 ## Use the committed Model/pothole-model.onnx when the file is not copied
