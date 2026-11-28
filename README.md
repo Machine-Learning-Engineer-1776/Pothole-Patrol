@@ -2,7 +2,7 @@
 **Pothole detection on road photos, camera snapshots and a demo video, running in the browser**
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue?logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.30%2B-red?logo=streamlit&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.28.0-red?logo=streamlit&logoColor=white)
 ![YOLOv8](https://img.shields.io/badge/YOLOv8-ONNX-success?logo=ultralytics)
 ![AWS](https://img.shields.io/badge/Deployed%20on-AWS%20Lightsail-orange?logo=amazonaws)
 
@@ -89,7 +89,7 @@ graph TD
     A[Pothole Patrol AI] --> B{Select Mode}
     B --> C[Preloaded Examples]
     B --> D[Upload Image]
-    B --> E[Live Camera]
+    B --> E[Camera Snapshot]
     B --> F[Video Demo]
     C --> G[AI Detection]
     D --> G
@@ -99,7 +99,7 @@ graph TD
     I --> J{Report?}
     J -->|Yes| K[Fake GPS + Balloons]
     J -->|No| L[Done]
-    K --> M[SmartFleet Dashboard]
+    K --> M[Demo confirmation only - nothing is sent]
 ```
 
 At runtime: Streamlit page → image resized to 640×640 → ONNX Runtime runs `pothole-model.onnx` on CPU → boxes above 0.4 confidence kept after NMS (IoU 0.45) → OpenCV draws them. The live app is hosted on AWS Lightsail and served over HTTPS at pothole-patrol-ai.com.
