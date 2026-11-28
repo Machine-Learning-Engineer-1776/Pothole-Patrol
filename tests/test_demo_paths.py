@@ -39,8 +39,9 @@ class DemoPathTests(unittest.TestCase):
 
 class OnnxSmokeTests(unittest.TestCase):
     def test_model_runs_on_a_blank_image(self):
-        ## Confirms the pinned runtime can load this file (ONNX opset 22) and
-        ## return the YOLOv8 output shape the postprocess code expects.
+        ## Confirms onnxruntime 1.23.2 (Python 3.10, matches the live server)
+        ## can load this file (ONNX opset 22) and return the YOLOv8 output
+        ## shape the postprocess code expects.
         import numpy as np
         import onnxruntime as ort
 
