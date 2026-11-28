@@ -117,22 +117,27 @@ At runtime: Streamlit page → image resized to 640×640 → ONNX Runtime runs `
 
 ```
 app.py                      # Streamlit app (ONNX inference, upload / camera / examples / video)
-requirements.txt
+demo_paths.py               # locates the model, demo video, and example-photo folder
+requirements.txt            # includes onnxruntime==1.32.0 (supports this model's opset 22)
 Model/pothole-model.onnx    # YOLOv8 model exported to ONNX (used by the app)
 Model/pothole-model.pt      # YOLOv8 PyTorch weights
 Demo Video/pothole_demo.mp4 # demo driving clip
+tests/test_demo_paths.py
 README.md
 ```
 
 ## Run Locally
 
 ```bash
-pip install -r requirements.txt onnxruntime
-cp Model/pothole-model.onnx .          # app.py loads pothole-model.onnx from the working directory
+pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Notes: the app looks for sample images in an `Example Photos/` folder (pothole1.jpg … pothole5.jpg) and the video at `Demo-Videos/pothole_demo_h264.mp4`; those paths aren't in this repo yet, so the examples and video sections show a "not found" message until you add them. `onnxruntime` is imported by `app.py` but not yet listed in `requirements.txt`.
+Notes:
+- The app loads `Model/pothole-model.onnx` from the repo (it also accepts a copy in the working directory). You no longer need the `cp` step.
+- The video button plays `Demo Video/pothole_demo.mp4`, which is in this repo.
+- Sample stills (`Example Photos/pothole1.jpg` … `pothole5.jpg`) are **not** in this repo. The app shows a warning and leaves the upload, camera, and video paths working. Do not add placeholder photos.
+- `onnxruntime==1.32.0` is listed in `requirements.txt`. That version exists on PyPI and loads this model's ONNX opset 22.
 
 ---
 
@@ -149,6 +154,7 @@ Notes: the app looks for sample images in an `Example Photos/` folder (pothole1.
 ## Privacy & Demo Mode
 
 > **This is a demo.**  
+> - The **Report To SmartFleet** step is a demo only. It does not send data anywhere (no upload, no API call, no email).  
 > - Photos are **not saved**  
 > - GPS is **fake** (Chicago neighborhoods)  
 > - No user data collected  
