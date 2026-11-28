@@ -2,28 +2,39 @@ import streamlit as st
 import cv2
 import numpy as np
 import onnxruntime as ort
-import boto3
 import geocoder
 import os
 import random
 
+from demo_paths import (
+    EXAMPLE_FILENAMES,
+    find_example_dir,
+    find_model_path,
+    find_video_path,
+)
+
 # === PAGE CONFIG ===
 st.set_page_config(page_title="Pothole Patrol", page_icon="🚧")  # FIXED: Real emoji
 
-# === S3 (KEEPING FOR NOW — NOT USED IN REPORT) ===
-s3 = boto3.client(
-    's3',
-    aws_access_key_id="***REMOVED***",
-    aws_secret_access_key="***REMOVED***"
-)
-S3_BUCKET = "***REMOVED***"
+## The Report To SmartFleet step is a demo: it shows a fake Chicago location
+## and does not send data anywhere, so this file has no S3 client and no AWS keys.
 
 # === LOAD ONNX MODEL ===
+## Use the committed Model/pothole-model.onnx when the file is not copied
+## into the working directory. If it is missing, show an error instead of crashing.
 @st.cache_resource
 def load_model():
-    return ort.InferenceSession("pothole-model.onnx")
+    path = find_model_path()
+    if not path:
+        return None
+    return ort.InferenceSession(path)
 
 session = load_model()
+if session is None:
+    st.error(
+        "Could not find pothole-model.onnx. In this repo the file lives at "
+        "Model/pothole-model.onnx."
+    )
 
 # === PREPROCESS ===
 def preprocess(img):
@@ -114,17 +125,12 @@ st.markdown("### 🖼️ Detect Potholes from Images")  # FIXED
 # === EXAMPLE PHOTOS ===
 st.markdown("#### Try a Preloaded Example")
 st.markdown("**What You're Seeing**: Select a sample image to see AI pothole detection in action. Results appear instantly with highlighted potholes.")
-EXAMPLE_DIR = "Example Photos"
+## These stills are not in the repo. If the folder or a named file is missing,
+## show a warning and keep upload, camera, and video working.
+EXAMPLE_DIR = find_example_dir()
+example_images = EXAMPLE_FILENAMES
 
-example_images = {
-    "Pothole 1": "pothole1.jpg",
-    "Pothole 2": "pothole2.jpg",
-    "Pothole 3": "pothole3.jpg",
-    "Pothole 4": "pothole4.jpg",
-    "Pothole 5": "pothole5.jpg"
-}
-
-if os.path.exists(EXAMPLE_DIR):
+if EXAMPLE_DIR:
     example_options = ["Select an example..."] + list(example_images.keys())
     selected_example = st.selectbox(
         "Choose a sample image:",
@@ -133,7 +139,11 @@ if os.path.exists(EXAMPLE_DIR):
         help="Pick from 5 preloaded pothole examples"
     )
 else:
-    st.warning("Example Photos folder not found.")
+    st.warning(
+        "Example stills are not included in this repo (no Example Photos/ folder), "
+        "so the preloaded-example picker is unavailable. You can still upload a "
+        "photo, use the camera, or play the demo video."
+    )
     selected_example = "Select an example..."
 
 # === UPLOAD PHOTO ===
@@ -157,7 +167,9 @@ elif uploaded_file:
     img = cv2.imdecode(np.frombuffer(uploaded_file.read(), np.uint8), 1)
     source = "upload"
 
-if img is not None:
+if img is not None and session is None:
+    st.error("The detection model is not loaded, so this image cannot be scored.")
+elif img is not None:
     orig_img = img.copy()
     
     input_tensor = preprocess(orig_img)
@@ -189,7 +201,9 @@ if st.button("Open Phone Camera"):
 if st.session_state.get("camera_active", False):
     camera_image = st.camera_input("Point camera at road...", key="live")
     
-    if camera_image:
+    if camera_image and session is None:
+        st.error("The detection model is not loaded, so this photo cannot be scored.")
+    elif camera_image:
         img = cv2.imdecode(np.frombuffer(camera_image.getvalue(), np.uint8), 1)
         orig_img = img.copy()
         
@@ -249,8 +263,13 @@ st.markdown("### 🎥 Play Video Demo")  # FIXED
 st.markdown("**What You're Seeing**: Watch a pre-recorded demo of Pothole Patrol in action — see how the AI detects potholes in real time while driving. (This is a video, not live processing.)")
 
 if st.button("Play Video Demo"):
-    video_path = "Demo-Videos/pothole_demo_h264.mp4"
-    if os.path.exists(video_path):
+    ## Play the clip that is actually in the repo. The old Demo-Videos path
+    ## is still checked as a fallback by find_video_path().
+    video_path = find_video_path()
+    if video_path:
         st.video(video_path)
     else:
-        st.error("Video not found. Run ffmpeg conversion.")
+        st.error(
+            "Demo video not found. In this repo the clip is "
+            "Demo Video/pothole_demo.mp4."
+        )
