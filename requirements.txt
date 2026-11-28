@@ -1,24 +1,26 @@
-# Packages actually imported by app.py, pinned to versions that exist on PyPI
-# (each pin checked with HTTP 200 on pypi.org on 2026-11-27).
+# Packages actually imported by app.py, pinned to versions that exist on
+# Python 3.10 (the live Lightsail server has no venv; it uses system python3
+# 3.10.12 and --user packages).
+# ## Tested on Python 3.10 (matches the live server).
 #
-# onnxruntime 1.32.0 loaded this repo's Model/pothole-model.onnx (ONNX opset 22,
-# IR 10, produced by PyTorch 2.8.0) and ran a blank 640x640 image successfully
-# on this machine. Older runtimes may not support opset 22.
+# These pins match the versions already installed on that host as of
+# 2026-11-28, so `/usr/bin/python3 -m pip install --user -r requirements.txt`
+# should be a no-op or only fill a missing package:
+#   streamlit 1.23.1, onnxruntime 1.23.2, numpy 1.26.4,
+#   opencv-python 4.7.0.72, geocoder 1.38.1, pyarrow 22.0.0.
+#
+# onnxruntime 1.23.2 is the newest wheel published for Python 3.10. In a
+# Python 3.10 venv on 2026-11-28 it loaded this repo's Model/pothole-model.onnx
+# (ONNX opset 22, IR 10, produced by PyTorch 2.8.0) and ran a blank 640x640
+# image successfully. 1.32.0 has no Python 3.10 wheel.
 #
 # Left out of this file because app.py does not import them:
 # streamlit-webrtc, ultralytics, python-dotenv.
 # geocoder stays because it is imported (unused at runtime). boto3 was removed:
 # the app never called S3, and the report step is a demo. numpy is used directly.
-# 1.26.4 exists on PyPI (HTTP 200) and satisfies
-# streamlit 1.28.0's numpy<2 requirement; numpy==2.0.2 cannot be used with that
-# Streamlit pin.
-streamlit==1.28.0
+streamlit==1.23.1
 opencv-python==4.7.0.72
 numpy==1.26.4
-onnxruntime==1.32.0
-# pyarrow is pulled in by Streamlit. Current unpinned pyarrow (26.x) needs
-# NumPy 2, but streamlit==1.28.0 requires numpy<2. pyarrow==17.0.0 exists on
-# PyPI and imports cleanly with numpy==1.26.4 and streamlit==1.28.0 (verified
-# in a Python 3.12 venv on 2026-11-27).
+onnxruntime==1.23.2
 geocoder==1.38.1
-pyarrow==17.0.0
+pyarrow==22.0.0

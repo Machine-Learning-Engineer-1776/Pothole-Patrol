@@ -2,7 +2,7 @@
 **Pothole detection on road photos, camera snapshots and a demo video, running in the browser**
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue?logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.28.0-red?logo=streamlit&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.23.1-red?logo=streamlit&logoColor=white)
 ![YOLOv8](https://img.shields.io/badge/YOLOv8-ONNX-success?logo=ultralytics)
 ![AWS](https://img.shields.io/badge/Deployed%20on-AWS%20Lightsail-orange?logo=amazonaws)
 
@@ -118,7 +118,7 @@ At runtime: Streamlit page → image resized to 640×640 → ONNX Runtime runs `
 ```
 app.py                      # Streamlit app (ONNX inference, upload / camera / examples / video)
 demo_paths.py               # locates the model, demo video, and example-photo folder
-requirements.txt            # includes onnxruntime==1.32.0 (supports this model's opset 22)
+requirements.txt            # includes onnxruntime==1.23.2 (Python 3.10; loads this model's opset 22)
 Model/pothole-model.onnx    # YOLOv8 model exported to ONNX (used by the app)
 Model/pothole-model.pt      # YOLOv8 PyTorch weights
 Demo Video/pothole_demo.mp4 # demo driving clip
@@ -137,7 +137,7 @@ Notes:
 - The app loads `Model/pothole-model.onnx` from the repo (it also accepts a copy in the working directory). You no longer need the `cp` step.
 - The video button plays `Demo Video/pothole_demo.mp4`, which is in this repo.
 - Sample stills (`Example Photos/pothole1.jpg` … `pothole5.jpg`) are **not** in this repo. The app shows a warning and leaves the upload, camera, and video paths working. Do not add placeholder photos.
-- `onnxruntime==1.32.0` is listed in `requirements.txt`. That version exists on PyPI and loads this model's ONNX opset 22.
+- `onnxruntime==1.23.2` is listed in `requirements.txt`. That is the newest wheel for Python 3.10 (the live server). It loads this model's ONNX opset 22. Tested on Python 3.10.
 
 ---
 
